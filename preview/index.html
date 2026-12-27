@@ -150,7 +150,7 @@ const showTraits = (box, hash) => box.replaceChildren(...traitList(hash).map(([n
   // every skull, so the old one's drawing loop stops with it.
   const toTop = (T, scroll) => {
     const f = document.createElement('iframe');
-    f.id = 'art'; f.title = 'zketchi skullz, live'; f.src = 'token.html#' + T.hash;
+    f.id = 'art'; f.title = 'zketchi skullz, live'; f.src = 'token.html?b81a8cea#' + T.hash;
     art.replaceWith(f); art = f;
     showTraits(traits, T.hash);
     if (cur) cur.el.removeAttribute('aria-current');
@@ -209,7 +209,7 @@ const showTraits = (box, hash) => box.replaceChildren(...traitList(hash).map(([n
   if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
     for (let i = 0; i < countHelpers; i++) {
       let w;
-      try { w = new Worker('skull-worker.js'); } catch (e) { break; }
+      try { w = new Worker('skull-worker.js?b81a8cea'); } catch (e) { break; }
       const h = { w, ready: false, dead: false, job: 0 };
       w.onmessage = (e) => {
         if (e.data.ready) { h.ready = true; if (mode === 'starting') mode = 'helpers'; pump(); return; }
