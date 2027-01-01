@@ -44,12 +44,19 @@ main{max-width:1240px;margin:0 auto;padding:16px 16px 48px}
 .trait{background:var(--tile);border-radius:10px;padding:5px 12px 7px;text-align:center;min-width:6.5em}
 .trait span{display:block;font:13px/1.4 "OpenDyslexic",system-ui,sans-serif;color:var(--gold)}
 .trait b{display:block;font:700 15px/1.4 "OpenDyslexic",system-ui,sans-serif;color:var(--ink)}
+/* the hash button under the traits (2027-01-01, the user: "put underneath the traits to put a button with the hash so I can
+   move it over to the GIF maker"): a tap copies the whole hash */
+#hashrow{display:flex;justify-content:center;padding:12px 16px 0}
+#hash{font:700 15px/1.2 'OpenDyslexic',system-ui,sans-serif;color:var(--gold);background:var(--tile);border:2px solid var(--gold);border-radius:999px;min-height:44px;min-width:15em;padding:8px 20px;cursor:pointer;touch-action:manipulation}
+#hash:hover{background:#242424}
+#hash:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.tile,#bar i{transition:none}.tile:hover{transform:none}}
 </style></head>
 <body>
 <header><h1>zketchi skullz preview <span>· work in progress</span></h1></header>
 <section id="top" aria-label="the skull on top"><div id="artbox"><iframe id="art" title="zketchi skullz"></iframe></div></section>
 <div id="traits" aria-label="this skull's traits"></div>
+<div id="hashrow"><button type="button" id="hash"></button></div>
 <div id="btns"><button type="button" id="roll">roll</button></div>
 <main>
 <div id="bar" role="progressbar" aria-label="drawing the skulls" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
@@ -152,10 +159,24 @@ const showTraits = (box, hash) => box.replaceChildren(...traitList(hash).map(([n
     f.id = 'art'; f.title = 'zketchi skullz, live'; f.src = 'token.html?46e0c234#' + T.hash;
     art.replaceWith(f); art = f;
     showTraits(traits, T.hash);
+    hashName();
     if (cur) cur.el.removeAttribute('aria-current');
     cur = T; T.el.setAttribute('aria-current', 'true');
     if (scroll) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
   };
+
+  // ---- the hash button: a tap copies the top skull's whole hash
+  const hashBtn = document.getElementById('hash');
+  let hashBack = 0;
+  const hashName = () => { clearTimeout(hashBack); const h = art.src.split('#')[1]; hashBtn.textContent = 'copy hash ' + h.slice(0, 6) + '…' + h.slice(-4); };
+  hashBtn.addEventListener('click', async () => {
+    const h = art.src.split('#')[1]; let ok = true;
+    try { await navigator.clipboard.writeText(h); } catch (e) {   // (an older phone: copy from a box)
+      const box = document.createElement('textarea'); box.value = h; box.readOnly = true; box.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(box); box.select(); ok = document.execCommand('copy'); box.remove();
+    }
+    clearTimeout(hashBack); hashBtn.textContent = ok ? 'copied!' : h; hashBack = setTimeout(hashName, ok ? 1500 : 15000);
+  });
 
   // ---- the grid: n new random skulls, each a still (t = 0 in its own look, with its digital look), as its poster
   const showBar = () => {
